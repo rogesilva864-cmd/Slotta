@@ -6,9 +6,19 @@ import { signToken } from '@/lib/auth';
 import { trialEndsAtFromNow } from '@/lib/billing';
 import { getOrCreateReminderSetting } from '@/lib/reminders/service';
 import { NEW_COMPANY_THEME } from '@/lib/theme';
+import { getClientIp, takeRateLimit, tooManyRequests } from '@/lib/rate-limit';
 import { notifyPlatformNewCompany } from '@/lib/platform-notify';
 
+// O cadastro é público e aceita foto: limita tentativas repetidas do mesmo lugar.
+const IP_LIMIT = { limit: 20, windowMs: 60 * 60 * 1000 };
+
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const ipCheck = ip === 'unknown' ? { allowed: true, retryAfterSeconds: 0 } : takeRateLimit(`register:ip:${ip}`, IP_LIMIT);
+  if (!ipCheck.allowed) {
+    return tooManyRequests('Muitas tentativas de cadastro. Tente novamente mais tarde.', ipCheck.retryAfterSeconds);
+  }
+
   try {
     const body = await request.json();
     const parsed = registerSchema.safeParse(body);
@@ -27,6 +37,9 @@ export async function POST(request: Request) {
       adminEmail,
       password,
       services,
+      logo,
+      themeColor,
+      themeMode,
     } = parsed.data;
 
     const slugExists = await prisma.company.findUnique({ where: { slug } });
@@ -57,8 +70,10 @@ export async function POST(request: Request) {
         trialEndsAt: trialEndsAtFromNow(),
         // Empresas novas já começam confirmando sozinhas; dá para mudar em Configurações.
         autoConfirm: true,
-        // Começam num visual neutro; cor e fundo também mudam em Configurações.
-        ...NEW_COMPANY_THEME,
+        // Foto, cor e fundo escolhidos no cadastro; tudo também muda em Configurações.
+        logo: logo || null,
+        themeColor: themeColor ?? NEW_COMPANY_THEME.themeColor,
+        themeMode: themeMode ?? NEW_COMPANY_THEME.themeMode,
       },
     });
 

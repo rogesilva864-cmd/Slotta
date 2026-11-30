@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { isValidCompanyLogo } from './company-logo';
+import { isValidThemeColor, isValidThemeMode } from './theme';
 
 export const loginSchema = z.object({
   email: z.string().email('E-mail inválido.'),
@@ -26,6 +28,9 @@ export const appointmentSchema = z.object({
 });
 
 export const registerSchema = z.object({
+  logo: z.string().refine(isValidCompanyLogo, 'Foto inválida. Envie uma imagem JPG, PNG ou WEBP.').nullish(),
+  themeColor: z.string().refine(isValidThemeColor, 'Cor inválida.').optional(),
+  themeMode: z.string().refine(isValidThemeMode, 'Fundo inválido.').optional(),
   companyName: z.string().min(2, 'Nome da empresa obrigatório.'),
   companyEmail: z.string().email('E-mail da empresa inválido.'),
   companyPhone: z.string().min(8, 'Telefone da empresa inválido.').optional().or(z.literal('')),

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { MODE_TOKENS, NEW_COMPANY_THEME, THEME_COLORS, isCustomTheme, isValidThemeColor, isValidThemeMode, resolveTheme } from '../lib/theme';
 import { companyInitials } from '../lib/initials';
 import { emailSenderName } from '../lib/mailer';
+import { parseSavedTheme } from '../lib/saved-theme';
+import { registerSchema } from '../lib/validators';
 
 function rgb(hex: string) {
   return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
@@ -79,6 +81,35 @@ describe('theme', () => {
     assert.equal(isValidThemeColor(['rose']), false);
     assert.equal(isValidThemeMode('claro'), true);
     assert.equal(isValidThemeMode('light'), false);
+  });
+});
+
+describe('signup theme and photo', () => {
+  const base = {
+    companyName: 'Ana', companyEmail: 'a@exemplo.test', slug: 'ana', adminName: 'Ana', adminEmail: 'a@exemplo.test', password: 'abcdef',
+    services: [{ name: 'Corte', price: 40, durationMinutes: 40 }],
+  };
+
+  it('accepts a signup with or without photo and colors', () => {
+    assert.equal(registerSchema.safeParse(base).success, true);
+    assert.equal(registerSchema.safeParse({ ...base, logo: null }).success, true);
+    assert.equal(registerSchema.safeParse({ ...base, logo: 'data:image/jpeg;base64,AAAA', themeColor: 'rose', themeMode: 'escuro' }).success, true);
+  });
+
+  it('rejects anything outside the offered options', () => {
+    assert.equal(registerSchema.safeParse({ ...base, themeColor: 'red' }).success, false);
+    assert.equal(registerSchema.safeParse({ ...base, themeMode: 'dark' }).success, false);
+    assert.equal(registerSchema.safeParse({ ...base, logo: 'https://exemplo.test/foto.jpg' }).success, false);
+    assert.equal(registerSchema.safeParse({ ...base, logo: 'data:image/svg+xml;base64,AAAA' }).success, false);
+    assert.equal(registerSchema.safeParse({ ...base, logo: 'data:image/jpeg;base64,' + 'A'.repeat(400_000) }).success, false);
+  });
+
+  it('ignores broken values saved in the browser', () => {
+    assert.deepEqual(parseSavedTheme('{"color":"verde","mode":"claro"}'), { color: 'verde', mode: 'claro' });
+    assert.equal(parseSavedTheme('{"color":"x","mode":"claro"}'), null);
+    assert.equal(parseSavedTheme('null'), null);
+    assert.equal(parseSavedTheme('{'), null);
+    assert.equal(parseSavedTheme(null), null);
   });
 });
 

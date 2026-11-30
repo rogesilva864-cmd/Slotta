@@ -1,15 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Check } from 'lucide-react';
 import { CompanyAvatar } from '../company-avatar';
 import { PublicShell } from '../public-shell';
-import { THEME_COLORS, type ThemeColor, type ThemeMode } from '@/lib/theme';
-
-const MODES: { key: ThemeMode; label: string }[] = [
-  { key: 'claro', label: 'Claro' },
-  { key: 'escuro', label: 'Escuro' },
-];
+import { ThemePicker } from '../theme-picker';
+import { rememberTheme } from '@/lib/saved-theme';
+import type { ThemeColor, ThemeMode } from '@/lib/theme';
 
 /** Escolha da cor e do fundo da página pública, com prévia antes de salvar. */
 export function AppearanceCard({
@@ -43,6 +39,7 @@ export function AppearanceCard({
       });
       if (!response.ok) throw new Error();
       setSaved({ color, mode });
+      rememberTheme({ color, mode });
       setMessage({ ok: true, text: 'Pronto! Sua página já está com o novo visual.' });
     } catch {
       setMessage({ ok: false, text: 'Não foi possível salvar o visual. Tente de novo.' });
@@ -56,57 +53,17 @@ export function AppearanceCard({
       <h2 className="text-xl font-semibold">Cores da sua página</h2>
       <p className="mt-2 text-sm text-slate-300">Escolha as cores que suas clientes vão ver. O painel continua como está.</p>
 
-      <p className="mt-5 text-sm font-medium text-slate-200">Cor principal</p>
-      <div className="mt-3 grid grid-cols-4 gap-2" role="radiogroup" aria-label="Cor principal">
-        {THEME_COLORS.map((option) => {
-          const selected = option.key === color;
-          return (
-            <button
-              key={option.key}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              disabled={saving}
-              onClick={() => {
-                setColor(option.key);
-                setMessage(null);
-              }}
-              className={`flex flex-col items-center gap-2 rounded-xl border px-1 py-3 text-xs font-medium transition ${
-                selected ? 'border-white/70 bg-white/10' : 'border-white/10 bg-slate-950/40 hover:border-white/25'
-              }`}
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full text-white" style={{ backgroundColor: option.swatch }} aria-hidden>
-                {selected ? <Check size={18} strokeWidth={3} /> : null}
-              </span>
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <p className="mt-5 text-sm font-medium text-slate-200">Fundo</p>
-      <div className="mt-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Fundo da página">
-        {MODES.map((option) => {
-          const selected = option.key === mode;
-          return (
-            <button
-              key={option.key}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              disabled={saving}
-              onClick={() => {
-                setMode(option.key);
-                setMessage(null);
-              }}
-              className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition ${
-                selected ? 'border-white/70 bg-white/10' : 'border-white/10 bg-slate-950/40 hover:border-white/25'
-              }`}
-            >
-              {option.label}
-            </button>
-          );
-        })}
+      <div className="mt-5 text-slate-100">
+        <ThemePicker
+          color={color}
+          mode={mode}
+          disabled={saving}
+          onChange={(theme) => {
+            setColor(theme.color);
+            setMode(theme.mode);
+            setMessage(null);
+          }}
+        />
       </div>
 
       <p className="mt-5 text-sm font-medium text-slate-200">Prévia</p>

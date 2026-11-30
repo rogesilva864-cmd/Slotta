@@ -1,7 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { CompanyAvatar } from '@/components/company-avatar';
+import { PublicShell } from '@/components/public-shell';
+import { ThemePicker } from '@/components/theme-picker';
+import { readSavedTheme, rememberTheme } from '@/lib/saved-theme';
+import { squareJpeg } from '@/lib/square-jpeg';
+import { NEW_COMPANY_THEME } from '@/lib/theme';
 import { TRIAL_DAYS } from '@/lib/trial';
 
 type ServiceDraft = {
@@ -40,6 +46,29 @@ export default function CompanyRegisterPage() {
   const [services, setServices] = useState<ServiceDraft[]>([initialService]);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [logo, setLogo] = useState<string | null>(null);
+  const [logoError, setLogoError] = useState('');
+  const logoInput = useRef<HTMLInputElement>(null);
+  const [theme, setTheme] = useState({ color: NEW_COMPANY_THEME.themeColor, mode: NEW_COMPANY_THEME.themeMode });
+
+  // Se a pessoa já salvou uma cor neste navegador (no painel ou aqui), a página abre com ela.
+  useEffect(() => {
+    const saved = readSavedTheme();
+    if (saved) setTheme(saved);
+  }, []);
+
+  const pickLogo = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setLogoError('');
+    try {
+      if (!file.type.startsWith('image/')) throw new Error();
+      setLogo(await squareJpeg(file));
+    } catch {
+      setLogoError('Não consegui abrir essa imagem. Escolha outra foto.');
+    }
+  };
 
   const updateService = (index: number, field: keyof ServiceDraft, value: string) => {
     setServices((current) =>
@@ -75,6 +104,9 @@ export default function CompanyRegisterPage() {
           adminName,
           adminEmail,
           password,
+          logo,
+          themeColor: theme.color,
+          themeMode: theme.mode,
           services: services.map((service) => ({
             name: service.name,
             description: service.description,
@@ -92,6 +124,7 @@ export default function CompanyRegisterPage() {
         return;
       }
 
+      rememberTheme(theme);
       // O cadastro já cria a sessão; o carregamento completo garante que o painel
       // receba o cookie. O botão continua desativado até a página trocar.
       window.location.assign('/admin');
@@ -102,25 +135,78 @@ export default function CompanyRegisterPage() {
   }
 
   return (
-    <main className="min-h-screen px-4 py-10 text-white">
+    <PublicShell color={theme.color} mode={theme.mode}>
+    <main className="min-h-screen px-4 py-6 md:py-8">
       <div className="mx-auto max-w-5xl">
-        <div className="card p-6 md:p-8">
-          <div className="mb-6 flex items-center justify-between gap-4">
-            <div>
-              <p className="text-sm uppercase tracking-[0.2em] text-cyan-300">Cadastro</p>
-              <h1 className="mt-2 text-3xl font-bold">Cadastre sua empresa</h1>
-              <p className="mt-2 text-sm font-semibold text-emerald-300">{TRIAL_DAYS} dias grátis para testar, sem precisar de cartão de crédito.</p>
-            </div>
-            <Link href="/" className="btn-secondary">Voltar ao início</Link>
+        <div className="mb-5 flex items-center justify-between gap-4">
+          <Link href="/" className="pub-accent text-2xl font-extrabold tracking-tight">Slotta</Link>
+          <Link href="/" className="pub-link text-sm">Voltar ao início</Link>
+        </div>
+
+        <div className="card p-5 md:p-8">
+          <div className="mb-6">
+            <h1 className="text-balance text-3xl font-bold">Crie sua página de agendamento</h1>
+            <p className="pub-ok mt-2 text-sm font-semibold">{TRIAL_DAYS} dias grátis para testar, sem precisar de cartão de crédito.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            <section className="grid gap-4 md:grid-cols-2">
-              <label className="field">
-                <span>Nome da empresa</span>
-                <input value={companyName} onChange={(event) => setCompanyName(event.target.value)} required />
-              </label>
+            <section className="pub-panel rounded-2xl p-4 md:p-6" aria-labelledby="perfil-titulo">
+              <h2 id="perfil-titulo" className="text-xl font-semibold">Seu perfil</h2>
+              <p className="pub-muted mt-1 text-sm">É assim que suas clientes vão ver você. Tudo pode ser trocado depois no painel.</p>
 
+              <div className="mt-5 grid gap-6 md:grid-cols-2">
+                <div className="space-y-5">
+                  <div className="flex items-center gap-4">
+                    <CompanyAvatar name={companyName.trim() || 'Seu nome'} logo={logo} className="h-20 w-20 text-2xl" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">
+                        Sua foto ou logo <span className="pub-muted font-normal">(opcional)</span>
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <button type="button" className="btn-secondary px-4 py-2 text-sm" onClick={() => logoInput.current?.click()}>
+                          {logo ? 'Trocar foto' : 'Escolher foto'}
+                        </button>
+                        {logo ? (
+                          <button type="button" className="btn-secondary px-4 py-2 text-sm" onClick={() => setLogo(null)}>
+                            Remover
+                          </button>
+                        ) : null}
+                      </div>
+                      <input ref={logoInput} type="file" accept="image/*" className="hidden" onChange={pickLogo} aria-label="Sua foto ou logo" />
+                    </div>
+                  </div>
+                  {logoError ? <p role="alert" className="pub-error text-sm">{logoError}</p> : null}
+
+                  <label className="field">
+                    <span>Nome que aparece na página</span>
+                    <input value={companyName} onChange={(event) => setCompanyName(event.target.value)} placeholder="Seu nome ou o nome do seu negócio" minLength={2} required />
+                  </label>
+
+                  <div>
+                    <ThemePicker color={theme.color} mode={theme.mode} onChange={setTheme} />
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-sm font-medium">Prévia da sua página</p>
+                  <div className="card mt-3 p-5 text-center" data-testid="signup-preview">
+                    <CompanyAvatar name={companyName.trim() || 'Seu nome'} logo={logo} className="h-24 w-24 text-3xl" />
+                    <p className="mt-3 text-balance break-words text-2xl font-bold leading-tight">{companyName.trim() || 'Seu nome'}</p>
+                    <p className="pub-accent mt-1 font-semibold">Agende seu horário</p>
+                    {companyDescription.trim() ? <p className="pub-muted mt-2 break-words text-sm">{companyDescription}</p> : null}
+                    <div className="pub-notice mt-4 flex items-center justify-between gap-3 rounded-xl p-3 text-left">
+                      <span className="min-w-0 break-words font-semibold">{services[0]?.name.trim() || 'Seu serviço'}</span>
+                      <span className="pub-accent shrink-0 font-bold">
+                        R$ {(Number(services[0]?.price) || 0).toFixed(2).replace('.', ',')}
+                      </span>
+                    </div>
+                    <span className="btn-primary mt-3 w-full text-sm">Confirmar agendamento</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section className="grid gap-4 md:grid-cols-2">
               <label className="field">
                 <span>E-mail da empresa</span>
                 <input type="email" value={companyEmail} onChange={(event) => setCompanyEmail(event.target.value)} required />
@@ -134,15 +220,15 @@ export default function CompanyRegisterPage() {
               <label className="field">
                 <span>Endereço da sua página</span>
                 <input value={slug} onChange={(event) => setSlug(toPageAddress(event.target.value))} placeholder="studio-ana" autoCapitalize="none" minLength={2} required />
-                <span className="break-all text-xs font-normal text-slate-400">
+                <span className="pub-muted break-all text-xs font-normal">
                   Suas clientes vão acessar: slotta.velyxon.com.br/agendar/{slug || 'studio-ana'}
                 </span>
               </label>
             </section>
 
             <label className="field">
-              <span>Descrição da empresa</span>
-              <textarea rows={3} value={companyDescription} onChange={(event) => setCompanyDescription(event.target.value)} />
+              <span>Descrição que aparece na página <span className="pub-muted font-normal">(opcional)</span></span>
+              <textarea rows={3} maxLength={500} value={companyDescription} onChange={(event) => setCompanyDescription(event.target.value)} />
             </label>
 
             <section className="grid gap-4 md:grid-cols-2">
@@ -162,7 +248,7 @@ export default function CompanyRegisterPage() {
               <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={6} required />
             </label>
 
-            <div className="rounded-2xl border border-white/10 bg-slate-950/30 p-4">
+            <div className="pub-panel rounded-2xl p-4">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-xl font-semibold">Serviços</h2>
                 <button type="button" onClick={addService} className="btn-secondary text-sm">+ Adicionar</button>
@@ -170,11 +256,11 @@ export default function CompanyRegisterPage() {
 
               <div className="space-y-4">
                 {services.map((service, index) => (
-                  <div key={index} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <div key={index} className="card p-4">
                     <div className="mb-3 flex items-center justify-between">
                       <p className="font-medium">Serviço {index + 1}</p>
                       {services.length > 1 ? (
-                        <button type="button" onClick={() => removeService(index)} className="text-sm text-rose-300 hover:underline">
+                        <button type="button" onClick={() => removeService(index)} className="pub-error text-sm hover:underline">
                           Remover
                         </button>
                       ) : null}
@@ -207,20 +293,21 @@ export default function CompanyRegisterPage() {
             </div>
 
             {error ? (
-              <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-200">{error}</div>
+              <div role="alert" className="pub-notice-error rounded-2xl p-3 text-sm">{error}</div>
             ) : null}
 
             <button type="submit" disabled={isSubmitting} className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-70">
-              {isSubmitting ? 'Cadastrando...' : 'Cadastrar empresa'}
+              {isSubmitting ? 'Criando sua página...' : 'Criar minha página'}
             </button>
 
-            <p className="text-center text-sm text-slate-400">
+            <p className="pub-muted text-center text-sm">
               Veja como tratamos seus dados na{' '}
-              <a href="/privacidade" target="_blank" rel="noopener" className="text-cyan-300 underline underline-offset-4">Política de Privacidade</a>.
+              <a href="/privacidade" target="_blank" rel="noopener" className="pub-link">Política de Privacidade</a>.
             </p>
           </form>
         </div>
       </div>
     </main>
+    </PublicShell>
   );
 }
