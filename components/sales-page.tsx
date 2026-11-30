@@ -66,7 +66,7 @@ export function SalesPage() {
           <div className="relative mx-auto max-w-3xl">
             <p className="text-sm font-semibold text-cyan-200">Para profissionais de beleza e bem-estar que atendem com hora marcada</p>
             <h1 className="mt-4 text-balance text-4xl font-extrabold leading-tight md:text-6xl">
-              Suas clientes agendam sozinhas, <span className="gradient-text">direto pelo celular.</span>
+              Sua página de agendamento com <span className="gradient-text">sua foto, seu nome e suas cores.</span>
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-base text-slate-300 md:text-lg">
               Coloque seu link na bio do Instagram ou envie pelo WhatsApp. A cliente vê seus horários livres e agenda na hora.
