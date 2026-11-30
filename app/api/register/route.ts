@@ -5,6 +5,7 @@ import { registerSchema } from '@/lib/validators';
 import { signToken } from '@/lib/auth';
 import { trialEndsAtFromNow } from '@/lib/billing';
 import { getOrCreateReminderSetting } from '@/lib/reminders/service';
+import { NEW_COMPANY_THEME } from '@/lib/theme';
 import { notifyPlatformNewCompany } from '@/lib/platform-notify';
 
 export async function POST(request: Request) {
@@ -56,6 +57,8 @@ export async function POST(request: Request) {
         trialEndsAt: trialEndsAtFromNow(),
         // Empresas novas já começam confirmando sozinhas; dá para mudar em Configurações.
         autoConfirm: true,
+        // Começam num visual neutro; cor e fundo também mudam em Configurações.
+        ...NEW_COMPANY_THEME,
       },
     });
 

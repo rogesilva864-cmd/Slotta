@@ -1,8 +1,14 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/session';
 import { AdminApp } from '@/components/admin/admin-app';
 import { SubscriptionGate } from '@/components/admin/subscription-gate';
 import { PLAN_LABEL, hasBillingAccess, trialDaysLeft } from '@/lib/billing';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const sessionUser = await getSessionUser();
+  return sessionUser ? { title: `Painel · ${sessionUser.company.name}` } : {};
+}
 
 export default async function AdminPage({ searchParams }: { searchParams: { agendamento?: string } }) {
   const sessionUser = await getSessionUser();
@@ -31,6 +37,7 @@ export default async function AdminPage({ searchParams }: { searchParams: { agen
         id: sessionUser.company.id,
         name: sessionUser.company.name,
         slug: sessionUser.company.slug,
+        logo: sessionUser.company.logo,
       }}
       admin={{
         id: sessionUser.id,

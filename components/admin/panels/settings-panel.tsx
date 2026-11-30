@@ -1,7 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { AppearanceCard } from '../appearance-card';
 import type { AdminCompany, AdminUser } from '../types';
+import { CompanyAvatar } from '../../company-avatar';
+import { resolveTheme } from '@/lib/theme';
 
 /** Recorta a imagem no centro em formato quadrado e reduz para 400 px (JPEG), direto no navegador. */
 async function squareJpeg(file: File, size = 400): Promise<string> {
@@ -32,7 +35,15 @@ async function squareJpeg(file: File, size = 400): Promise<string> {
   }
 }
 
-export function SettingsPanel({ company, admin }: { company: AdminCompany; admin: AdminUser }) {
+export function SettingsPanel({
+  company,
+  admin,
+  onBrandChange,
+}: {
+  company: AdminCompany;
+  admin: AdminUser;
+  onBrandChange: (changes: Partial<Pick<AdminCompany, 'name' | 'logo'>>) => void;
+}) {
   const [companyForm, setCompanyForm] = useState({ companyName: '', companyPhone: '', companyDescription: '' });
   const [adminForm, setAdminForm] = useState({ adminName: '' });
   const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '' });
@@ -50,6 +61,7 @@ export function SettingsPanel({ company, admin }: { company: AdminCompany; admin
   const [logoSaving, setLogoSaving] = useState(false);
   const [logoMessage, setLogoMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const logoInput = useRef<HTMLInputElement>(null);
+  const [theme, setTheme] = useState(() => resolveTheme());
 
   useEffect(() => {
     let active = true;
@@ -66,6 +78,7 @@ export function SettingsPanel({ company, admin }: { company: AdminCompany; admin
         setAutoConfirm(data.company.autoConfirm === true);
         setMinHours(typeof data.company.selfServiceMinHours === 'number' ? data.company.selfServiceMinHours : 0);
         setLogo(typeof data.company.logo === 'string' ? data.company.logo : null);
+        setTheme(resolveTheme(data.company.themeColor, data.company.themeMode));
       })
       .finally(() => active && setLoading(false));
     return () => {
@@ -116,6 +129,7 @@ export function SettingsPanel({ company, admin }: { company: AdminCompany; admin
     }
 
     setMessage(data.message || 'Alterações salvas com sucesso.');
+    if (data.company?.name) onBrandChange({ name: data.company.name });
     setPasswordForm({ currentPassword: '', newPassword: '' });
   };
 
@@ -185,6 +199,7 @@ export function SettingsPanel({ company, admin }: { company: AdminCompany; admin
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || 'Não foi possível salvar a foto.');
       setLogo(value);
+      onBrandChange({ logo: value });
       setLogoMessage({ ok: true, text: value ? 'Pronto! A foto já aparece na sua página de agendamento.' : 'Foto removida da sua página.' });
     } catch (err) {
       setLogoMessage({ ok: false, text: err instanceof Error ? err.message : 'Não foi possível salvar a foto.' });
@@ -317,13 +332,11 @@ export function SettingsPanel({ company, admin }: { company: AdminCompany; admin
       <div className="space-y-6">
       <div className="card p-5">
         <h2 className="text-xl font-semibold">Foto de perfil</h2>
-        <p className="mt-2 text-sm text-slate-300">Aparece no topo da sua página de agendamento. Pode ser uma foto sua ou o logo do seu negócio.</p>
+        <p className="mt-2 text-sm text-slate-300">
+          Aparece na sua página, na prévia do link e aqui no painel. Pode ser uma foto sua ou a logo do seu negócio. Sem foto, aparecem as iniciais.
+        </p>
         <div className="mt-4 flex items-center gap-4">
-          {logo ? (
-            <img src={logo} alt="Foto de perfil" className="h-20 w-20 shrink-0 rounded-full border-2 border-cyan-400/60 object-cover" />
-          ) : (
-            <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-white/20 text-xs text-slate-400">Sem foto</span>
-          )}
+          <CompanyAvatar name={company.name} logo={logo} className="h-20 w-20 text-2xl" />
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn-primary text-sm" disabled={logoSaving} onClick={() => logoInput.current?.click()}>
               {logoSaving ? 'Salvando...' : logo ? 'Trocar foto' : 'Escolher foto'}
@@ -346,6 +359,8 @@ export function SettingsPanel({ company, admin }: { company: AdminCompany; admin
           </div>
         ) : null}
       </div>
+
+      <AppearanceCard name={company.name} logo={logo} slug={company.slug} initialColor={theme.color} initialMode={theme.mode} />
 
       <div className="card p-5">
         <h2 className="text-xl font-semibold">Confirmação dos agendamentos</h2>

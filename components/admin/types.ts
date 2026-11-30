@@ -64,6 +64,7 @@ export type AdminCompany = {
   id: string;
   name: string;
   slug: string;
+  logo: string | null;
 };
 
 export type AdminUser = {

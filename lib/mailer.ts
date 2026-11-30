@@ -13,10 +13,16 @@ export function escapeHtml(value: string) {
     .replace(/'/g, '&#39;');
 }
 
-async function sendEmail({ to, subject, text, html }: EmailContent) {
+/** Nome exibido como remetente: uma linha só e sem caracteres que quebrem o cabeçalho. */
+export function emailSenderName(name: string) {
+  return name.replace(/[\p{Cc}<>"]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 70);
+}
+
+async function sendEmail({ to, subject, text, html, companyName }: EmailContent & { companyName?: string }) {
   const apiKey = process.env.BREVO_API_KEY;
   const senderEmail = process.env.EMAIL_FROM_ADDRESS;
-  const senderName = process.env.EMAIL_FROM_NAME || 'Slotta';
+  // E-mails para as clientes saem com o nome da empresa; o endereço de envio é sempre o da plataforma.
+  const senderName = (companyName && emailSenderName(companyName)) || process.env.EMAIL_FROM_NAME || 'Slotta';
 
   if (!apiKey || !senderEmail) {
     // Sem Brevo configurado (.env): não bloqueia o fluxo em desenvolvimento,
@@ -49,11 +55,15 @@ async function sendEmail({ to, subject, text, html }: EmailContent) {
   return { delivered: true as const };
 }
 
-function layout(title: string, bodyHtml: string, cta?: { url: string; label: string }) {
+function layout(title: string, bodyHtml: string, cta?: { url: string; label: string }, companyName?: string) {
   return `
     <div style="background:#071320;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#edf4ff;">
       <div style="max-width:480px;margin:0 auto;background:#0d1826;border:1px solid rgba(148,178,255,0.2);border-radius:16px;padding:32px;">
-        <p style="text-transform:uppercase;letter-spacing:0.2em;font-size:12px;color:#7dd3fc;margin:0 0 12px;">Slotta</p>
+        ${
+          companyName
+            ? `<p style="font-size:18px;font-weight:700;color:#edf4ff;margin:0 0 16px;">${escapeHtml(companyName)}</p>`
+            : '<p style="text-transform:uppercase;letter-spacing:0.2em;font-size:12px;color:#7dd3fc;margin:0 0 12px;">Slotta</p>'
+        }
         <h1 style="font-size:22px;margin:0 0 16px;">${escapeHtml(title)}</h1>
         ${bodyHtml}
         ${
@@ -61,6 +71,7 @@ function layout(title: string, bodyHtml: string, cta?: { url: string; label: str
             ? `<a href="${escapeHtml(cta.url)}" style="display:inline-block;background:#2f7dff;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:999px;font-size:14px;margin-top:8px;">${escapeHtml(cta.label)}</a>`
             : ''
         }
+        ${companyName ? '<p style="font-size:12px;color:#8fa6c6;margin:24px 0 0;">Agendamento online por Slotta</p>' : ''}
       </div>
     </div>
   `;
@@ -115,8 +126,10 @@ export async function sendReviewRequestEmail(
     html: layout(
       'Como foi seu atendimento?',
       `<p style="font-size:14px;line-height:1.6;color:#aac0dd;margin:0 0 24px;">Olá, ${escapeHtml(data.customerName)}! Obrigado por escolher a <strong style="color:#edf4ff;">${escapeHtml(data.companyName)}</strong>. Sua opinião ajuda muito: leva menos de 1 minuto.</p>`,
-      { url: data.reviewUrl, label: 'Avaliar agora' }
+      { url: data.reviewUrl, label: 'Avaliar agora' },
+      data.companyName
     ),
+    companyName: data.companyName,
   });
 }
 
@@ -135,8 +148,10 @@ export async function sendWaitlistAvailableEmail(
     html: layout(
       'Abriu um horário!',
       `<p style="font-size:14px;line-height:1.6;color:#aac0dd;margin:0 0 12px;">Olá, ${escapeHtml(data.customerName)}! Você estava na lista de espera.</p><p style="font-size:14px;line-height:1.6;color:#aac0dd;margin:0 0 24px;">${escapeHtml(line)} Quem reservar primeiro garante a vaga.</p>`,
-      { url: data.bookingUrl, label: 'Reservar meu horário' }
+      { url: data.bookingUrl, label: 'Reservar meu horário' },
+      data.companyName
     ),
+    companyName: data.companyName,
   });
 }
 
@@ -270,8 +285,10 @@ ${data.bookingUrl}`,
     html: layout(
       'Seu horário foi cancelado',
       `<p style="font-size:14px;line-height:1.6;color:#aac0dd;margin:0 0 12px;">Olá, ${escapeHtml(data.customerName)}!</p><p style="font-size:14px;line-height:1.6;color:#aac0dd;margin:0 0 12px;">${escapeHtml(line)}</p><p style="font-size:14px;line-height:1.6;color:#aac0dd;margin:0 0 24px;"><strong style="color:#edf4ff;">Motivo:</strong> ${escapeHtml(data.reason)}<br/>Pedimos desculpas pelo imprevisto.</p>`,
-      { url: data.bookingUrl, label: 'Escolher novo horário' }
+      { url: data.bookingUrl, label: 'Escolher novo horário' },
+      data.companyName
     ),
+    companyName: data.companyName,
   });
 }
 

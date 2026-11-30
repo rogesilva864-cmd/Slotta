@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { CalendarCheck } from 'lucide-react';
+import { CompanyAvatar } from './company-avatar';
+import { CompanyPageFooter } from './company-page-footer';
 
 type Service = {
   id: string;
@@ -49,7 +52,7 @@ export function BookingClient({
   const [waitlistMessage, setWaitlistMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [joiningWaitlist, setJoiningWaitlist] = useState(false);
   const [loadingSlots, setLoadingSlots] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState({
     customerName: '',
@@ -112,7 +115,7 @@ export function BookingClient({
     event.preventDefault();
 
     if (!selectedService || !selectedDate || !selectedTime) {
-      setMessage('Selecione um serviço, uma data e um horário disponíveis.');
+      setMessage({ ok: false, text: 'Selecione um serviço, uma data e um horário disponíveis.' });
       return;
     }
 
@@ -138,15 +141,17 @@ export function BookingClient({
     setIsSubmitting(false);
 
     if (!response.ok) {
-      setMessage(data.message || 'Não foi possível criar o agendamento.');
+      setMessage({ ok: false, text: data.message || 'Não foi possível criar o agendamento.' });
       return;
     }
 
-    setMessage(
-      data.appointment?.status === 'CONFIRMED'
-        ? 'Agendamento confirmado! Seu horário está garantido.'
-        : 'Agendamento solicitado com sucesso! Você será avisado assim que a empresa confirmar o horário.'
-    );
+    setMessage({
+      ok: true,
+      text:
+        data.appointment?.status === 'CONFIRMED'
+          ? 'Agendamento confirmado! Seu horário está garantido.'
+          : `Pedido enviado! Falta só a confirmação de ${company.name}.`,
+    });
     setForm({ customerName: '', phone: '', email: '', notes: '' });
     setSelectedTime('');
     setSelectedDate(dateOptions[0]);
@@ -186,25 +191,21 @@ export function BookingClient({
   const selectedEndTime = selectedService && selectedTime ? selectedTime.split(' - ')[1] : null;
 
   return (
-    <main className="min-h-screen px-4 py-8 text-white">
+    <main className="min-h-screen px-4 py-6 md:py-8">
       <div className="mx-auto max-w-6xl">
-        <header className="card p-6">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              {company.logo ? (
-                <img
-                  src={company.logo}
-                  alt={`Foto de ${company.name}`}
-                  className="h-24 w-24 shrink-0 rounded-full border-2 border-cyan-400/60 object-cover shadow-lg shadow-cyan-500/20"
-                />
-              ) : null}
-              <div>
-                <p className="text-sm uppercase tracking-[0.2em] text-cyan-300">{company.name}</p>
-                <h1 className="mt-2 text-3xl font-bold">Agende seu horário</h1>
-                {company.description ? <p className="mt-2 text-slate-300">{company.description}</p> : null}
+        <header className="card p-6 md:p-8">
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div className="flex min-w-0 flex-col items-center gap-4 text-center md:flex-row md:gap-6 md:text-left">
+              <CompanyAvatar name={company.name} logo={company.logo} className="h-28 w-28 text-4xl" />
+              <div className="min-w-0">
+                <h1 className="text-balance break-words text-3xl font-bold leading-tight md:text-4xl">{company.name}</h1>
+                <p className="pub-accent mt-2 text-lg font-semibold">Agende seu horário</p>
+                {company.description ? <p className="pub-muted mt-2 max-w-2xl">{company.description}</p> : null}
               </div>
             </div>
-            <a href="/" className="btn-secondary">Voltar</a>
+            <a href={`/agendar/${company.slug}/consultar`} className="btn-secondary shrink-0 gap-2">
+              <CalendarCheck size={18} aria-hidden /> Meu agendamento
+            </a>
           </div>
         </header>
 
@@ -217,20 +218,17 @@ export function BookingClient({
                   key={service.id}
                   type="button"
                   onClick={() => setSelectedServiceId(service.id)}
-                  className={`rounded-2xl border p-4 text-left transition ${
-                    selectedServiceId === service.id
-                      ? 'border-brand-500 bg-brand-500/10'
-                      : 'border-white/10 bg-white/5 hover:border-brand-500'
-                  }`}
+                  aria-pressed={selectedServiceId === service.id}
+                  className="pub-option rounded-2xl p-4 text-left"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="text-lg font-semibold">{service.name}</p>
-                      <p className="mt-1 text-sm text-slate-300">{service.description}</p>
+                      {service.description ? <p className="pub-muted mt-1 text-sm">{service.description}</p> : null}
                     </div>
-                    <div className="text-right">
-                      <p className="text-xl font-bold text-brand-100">R$ {service.price.toFixed(2).replace('.', ',')}</p>
-                      <p className="text-xs text-slate-300">{service.durationMinutes} min</p>
+                    <div className="shrink-0 text-right">
+                      <p className="pub-accent whitespace-nowrap text-xl font-bold">R$ {service.price.toFixed(2).replace('.', ',')}</p>
+                      <p className="pub-muted text-xs">{service.durationMinutes} min</p>
                     </div>
                   </div>
                 </button>
@@ -244,11 +242,8 @@ export function BookingClient({
                   key={date}
                   type="button"
                   onClick={() => setSelectedDate(date)}
-                  className={`rounded-full border px-4 py-2 font-medium ${
-                    selectedDate === date
-                      ? 'border-brand-500 bg-brand-500/10 text-brand-100'
-                      : 'border-white/10 bg-white/5 hover:border-brand-500'
-                  }`}
+                  aria-pressed={selectedDate === date}
+                  className="pub-option rounded-full px-4 py-2 font-medium"
                 >
                   {new Date(`${date}T00:00:00`).toLocaleDateString('pt-BR', {
                     day: '2-digit',
@@ -261,20 +256,17 @@ export function BookingClient({
 
             <h2 className="mt-6 text-xl font-semibold">3. Escolha o horário</h2>
             <div className="mt-4 flex flex-wrap gap-3">
-              {loadingSlots ? (<span className="text-slate-300">Buscando horários disponíveis...</span>) : null}
+              {loadingSlots ? (<span className="pub-muted">Buscando horários disponíveis...</span>) : null}
               {!loadingSlots && slots.length === 0 && selectedDate ? (
-                <span className="text-slate-300">Nenhum horário disponível para esse dia.</span>
+                <span className="pub-muted">Nenhum horário disponível para esse dia.</span>
               ) : null}
               {slots.map((slot) => (
                 <button
                   key={slot}
                   type="button"
                   onClick={() => setSelectedTime(slot)}
-                  className={`rounded-full border px-4 py-2 font-medium ${
-                    selectedTime === slot
-                      ? 'border-brand-500 bg-brand-500/10 text-brand-100'
-                      : 'border-white/10 bg-white/5 hover:border-brand-500'
-                  }`}
+                  aria-pressed={selectedTime === slot}
+                  className="pub-option rounded-full px-4 py-2 font-medium"
                 >
                   {slot}
                 </button>
@@ -282,9 +274,9 @@ export function BookingClient({
             </div>
 
             {!loadingSlots && slots.length === 0 && waitlistOpen ? (
-              <div className="mt-5 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4" data-testid="waitlist-card">
-                <p className="font-semibold text-amber-100">Dia lotado? Entre na lista de espera</p>
-                <p className="mt-1 text-sm text-slate-300">
+              <div className="pub-notice-warn mt-5 rounded-2xl p-4" data-testid="waitlist-card">
+                <p className="pub-warn font-semibold">Dia lotado? Entre na lista de espera</p>
+                <p className="pub-muted mt-1 text-sm">
                   Se alguém cancelar, avisamos você primeiro por e-mail ou WhatsApp. Quem reservar antes garante o horário.
                 </p>
                 <div className="mt-4 grid gap-3">
@@ -298,20 +290,20 @@ export function BookingClient({
                   </label>
                   <label className="field">
                     <span>
-                      E-mail <span className="font-normal text-cyan-300">(recomendado)</span>
+                      E-mail <span className="pub-accent font-normal">(recomendado)</span>
                     </span>
                     <input type="email" autoComplete="email" inputMode="email" value={form.email} onChange={(event) => setForm((prev) => ({ ...prev, email: event.target.value }))} placeholder="seu@email.com" />
                   </label>
                 </div>
                 {waitlistMessage ? (
-                  <p className={`mt-3 text-sm ${waitlistMessage.ok ? 'text-emerald-300' : 'text-rose-300'}`}>{waitlistMessage.text}</p>
+                  <p className={`mt-3 text-sm ${waitlistMessage.ok ? 'pub-ok' : 'pub-error'}`}>{waitlistMessage.text}</p>
                 ) : null}
                 <button type="button" onClick={handleJoinWaitlist} disabled={joiningWaitlist} className="btn-primary mt-4 disabled:cursor-not-allowed disabled:opacity-70">
                   {joiningWaitlist ? 'Entrando...' : 'Avisar-me se abrir horário'}
                 </button>
-                <p className="mt-3 text-xs text-slate-400">
+                <p className="pub-muted mt-3 text-xs">
                   Veja como seus dados são tratados na{' '}
-                  <a href="/privacidade" target="_blank" rel="noopener" className="text-cyan-300 underline underline-offset-4">Política de Privacidade</a>.
+                  <a href="/privacidade" target="_blank" rel="noopener" className="pub-link">Política de Privacidade</a>.
                 </p>
               </div>
             ) : null}
@@ -319,12 +311,12 @@ export function BookingClient({
 
           <aside className="card p-5">
             <h2 className="text-xl font-semibold">Resumo do agendamento</h2>
-            <div className="mt-4 space-y-3 rounded-2xl border border-white/10 bg-slate-950/40 p-4 text-sm">
+            <div className="pub-panel mt-4 space-y-3 rounded-2xl p-4 text-sm">
               <div className="flex justify-between"><span>Serviço</span><strong>{selectedService?.name ?? 'Selecione'}</strong></div>
               <div className="flex justify-between"><span>Duração</span><strong>{selectedService ? `${selectedService.durationMinutes} min` : '--'}</strong></div>
               <div className="flex justify-between"><span>Valor</span><strong>{selectedService ? `R$ ${selectedService.price.toFixed(2).replace('.', ',')}` : '--'}</strong></div>
               <div className="flex justify-between"><span>Data</span><strong>{selectedDate ? new Date(`${selectedDate}T00:00:00`).toLocaleDateString('pt-BR') : '--'}</strong></div>
-              <div className="flex justify-between"><span>Horário</span><strong>{selectedTime ?? '--'}</strong></div>
+              <div className="flex justify-between"><span>Horário</span><strong>{selectedTime || '--'}</strong></div>
             </div>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -340,10 +332,10 @@ export function BookingClient({
 
               <label className="field">
                 <span>
-                  E-mail <span className="font-normal text-cyan-300">(recomendado)</span>
+                  E-mail <span className="pub-accent font-normal">(recomendado)</span>
                 </span>
                 <input type="email" autoComplete="email" inputMode="email" value={form.email} onChange={(event) => setForm((prev) => ({ ...prev, email: event.target.value }))} placeholder="seu@email.com" />
-                <span className="text-xs font-normal text-slate-400">
+                <span className="pub-muted text-xs font-normal">
                   Enviamos a confirmação do horário e avisamos você por aqui caso haja algum imprevisto.
                 </span>
               </label>
@@ -354,8 +346,14 @@ export function BookingClient({
               </label>
 
               {message ? (
-                <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-3 text-sm text-cyan-100">
-                  {message}
+                <div role="status" className={`rounded-xl p-3 text-sm ${message.ok ? 'pub-notice' : 'pub-notice-error'}`}>
+                  {message.text}
+                  {message.ok ? (
+                    <>
+                      {' '}
+                      <a href={`/agendar/${company.slug}/consultar`} className="pub-link font-semibold">Ver meu agendamento</a>
+                    </>
+                  ) : null}
                 </div>
               ) : null}
 
@@ -365,35 +363,15 @@ export function BookingClient({
                   : isSubmitting ? 'Solicitando...' : 'Solicitar agendamento'}
               </button>
 
-              <p className="text-center text-xs text-slate-400">
+              <p className="pub-muted text-center text-xs">
                 Veja como seus dados são tratados na{' '}
-                <a href="/privacidade" target="_blank" rel="noopener" className="text-cyan-300 underline underline-offset-4">Política de Privacidade</a>.
+                <a href="/privacidade" target="_blank" rel="noopener" className="pub-link">Política de Privacidade</a>.
               </p>
             </form>
           </aside>
         </section>
 
-        <footer className="mt-10 flex flex-col items-center gap-1 pb-4 text-center text-xs text-slate-400">
-          <span>
-            Agendamento por{' '}
-            <a
-              href={`/?ref=agendar-${company.slug}`}
-              target="_blank"
-              rel="noopener"
-              className="font-semibold text-cyan-300 hover:text-cyan-200"
-            >
-              Slotta
-            </a>
-          </span>
-          <a
-            href={`/?ref=agendar-${company.slug}`}
-            target="_blank"
-            rel="noopener"
-            className="text-slate-400 underline-offset-2 hover:text-cyan-200 hover:underline"
-          >
-            Quero o Slotta para o meu negócio
-          </a>
-        </footer>
+        <CompanyPageFooter slug={company.slug} />
       </div>
     </main>
   );

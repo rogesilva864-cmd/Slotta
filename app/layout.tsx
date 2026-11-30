@@ -1,7 +1,7 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
-import Image from 'next/image';
 import { Plus_Jakarta_Sans } from 'next/font/google';
+import { BrandBar } from '@/components/brand-bar';
 import { PwaRegister } from '@/components/pwa-register';
 
 const sans = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
@@ -35,18 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={sans.variable}>
         <PwaRegister />
         <div className="app-shell">
-          <div className="brand-bar">
-            <div className="brand-wrap" aria-label="Logo principal">
-              <Image
-                src="/logo-barra-superior.jpeg"
-                alt="Logo principal"
-                width={640}
-                height={256}
-                priority
-                className="brand-logo"
-              />
-            </div>
-          </div>
+          <BrandBar />
           {children}
         </div>
       </body>

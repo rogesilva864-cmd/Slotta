@@ -18,6 +18,7 @@ import {
   Hourglass,
   LifeBuoy,
 } from 'lucide-react';
+import { CompanyAvatar } from '../company-avatar';
 import { whatsappLink, type AdminCompany, type AdminUser } from './types';
 import { DashboardPanel } from './panels/dashboard-panel';
 import { AppointmentsPanel } from './panels/appointments-panel';
@@ -48,7 +49,7 @@ const NAV_ITEMS: { key: TabKey; label: string; icon: typeof LayoutDashboard }[] 
 export type TrialWarning = { daysLeft: number; endsAt: string };
 
 export function AdminApp({
-  company,
+  company: initialCompany,
   admin,
   trialWarning,
   focusAppointmentId = null,
@@ -58,6 +59,8 @@ export function AdminApp({
   trialWarning: TrialWarning | null;
   focusAppointmentId?: string | null;
 }) {
+  // Nome e foto mudam no menu assim que são salvos em Configurações.
+  const [company, setCompany] = useState(initialCompany);
   const [activeTab, setActiveTab] = useState<TabKey>(focusAppointmentId ? 'appointments' : 'dashboard');
   // Só destaca uma vez; ao trocar de aba e voltar, a lista abre normal.
   const [focusId, setFocusId] = useState<string | null>(focusAppointmentId);
@@ -124,17 +127,18 @@ export function AdminApp({
         {/* Content */}
         <div className="flex min-h-screen flex-1 flex-col">
           <header className="flex items-center justify-between gap-3 border-b border-white/10 bg-slate-900/60 px-4 py-4 lg:px-8">
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 lg:hidden"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 lg:hidden"
                 aria-label="Abrir menu"
               >
                 <Menu size={18} />
               </button>
-              <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-cyan-300">{company.name}</p>
+              <CompanyAvatar name={company.name} logo={company.logo} className="h-11 w-11 text-sm lg:hidden" />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-cyan-200">{company.name}</p>
                 <h1 className="text-xl font-bold lg:text-2xl">{activeLabel}</h1>
               </div>
             </div>
@@ -142,7 +146,7 @@ export function AdminApp({
               href={`/agendar/${company.slug}`}
               target="_blank"
               rel="noreferrer"
-              className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium transition hover:bg-white/10 sm:inline-flex"
+              className="hidden shrink-0 items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium transition hover:bg-white/10 sm:inline-flex"
             >
               <ExternalLink size={16} /> Página pública
             </a>
@@ -170,7 +174,9 @@ export function AdminApp({
             {activeTab === 'reminders' ? <RemindersPanel /> : null}
             {activeTab === 'waitlist' ? <WaitlistPanel /> : null}
             {activeTab === 'billing' ? <BillingPanel /> : null}
-            {activeTab === 'settings' ? <SettingsPanel company={company} admin={admin} /> : null}
+            {activeTab === 'settings' ? (
+              <SettingsPanel company={company} admin={admin} onBrandChange={(changes) => setCompany((prev) => ({ ...prev, ...changes }))} />
+            ) : null}
           </div>
         </div>
       </div>
@@ -194,9 +200,9 @@ function SidebarContent({
   return (
     <>
       <div className="mb-6 flex items-center gap-3">
-        <img src="/logo-agenda.jpeg" alt="Logo" className="h-11 w-11 rounded-xl object-contain" />
+        <CompanyAvatar name={company.name} logo={company.logo} className="h-14 w-14 text-lg" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-white">{company.name}</p>
+          <p className="line-clamp-2 break-words font-semibold leading-tight text-white">{company.name}</p>
           <p className="truncate text-xs text-slate-400">{admin.email}</p>
         </div>
       </div>
@@ -249,6 +255,7 @@ function SidebarContent({
         >
           <LogOut size={18} /> Sair
         </button>
+        <p className="px-3 pt-2 text-xs text-slate-400">Sistema Slotta</p>
       </div>
     </>
   );

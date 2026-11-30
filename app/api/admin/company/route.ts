@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { getSessionUser } from '@/lib/session';
 import { isValidSelfServiceMinHours } from '@/lib/appointments/self-service-window';
 import { isValidCompanyLogo } from '@/lib/company-logo';
+import { isValidThemeColor, isValidThemeMode } from '@/lib/theme';
 
 export async function GET() {
   const sessionUser = await getSessionUser();
@@ -22,6 +23,8 @@ export async function GET() {
       autoConfirm: sessionUser.company.autoConfirm,
       selfServiceMinHours: sessionUser.company.selfServiceMinHours,
       logo: sessionUser.company.logo,
+      themeColor: sessionUser.company.themeColor,
+      themeMode: sessionUser.company.themeMode,
     },
     admin: {
       id: sessionUser.id,
@@ -59,6 +62,18 @@ export async function PATCH(request: Request) {
         return NextResponse.json({ message: 'Prazo inválido.' }, { status: 400 });
       }
       companyData.selfServiceMinHours = body.selfServiceMinHours;
+    }
+    if (body.themeColor !== undefined) {
+      if (!isValidThemeColor(body.themeColor)) {
+        return NextResponse.json({ message: 'Cor inválida.' }, { status: 400 });
+      }
+      companyData.themeColor = body.themeColor;
+    }
+    if (body.themeMode !== undefined) {
+      if (!isValidThemeMode(body.themeMode)) {
+        return NextResponse.json({ message: 'Fundo inválido.' }, { status: 400 });
+      }
+      companyData.themeMode = body.themeMode;
     }
     if (body.logo === null) {
       companyData.logo = null;
@@ -101,7 +116,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({
       message: 'Informações atualizadas com sucesso.',
       company: company
-        ? { id: company.id, name: company.name, email: company.email, phone: company.phone, description: company.description, slug: company.slug, autoConfirm: company.autoConfirm, selfServiceMinHours: company.selfServiceMinHours, logo: company.logo }
+        ? { id: company.id, name: company.name, email: company.email, phone: company.phone, description: company.description, slug: company.slug, autoConfirm: company.autoConfirm, selfServiceMinHours: company.selfServiceMinHours, logo: company.logo, themeColor: company.themeColor, themeMode: company.themeMode }
         : null,
       admin: admin ? { id: admin.id, name: admin.name, email: admin.email } : null,
     });

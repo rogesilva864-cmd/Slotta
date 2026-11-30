@@ -33,15 +33,19 @@ const benefits = [
 
 const screens = [
   {
+    src: '/beleza/demo-marca.png',
+    alt: 'Página de exemplo em rosé com fundo claro, com o nome do estúdio em destaque',
+    title: 'Com a sua cara',
+    text: 'Sua foto ou logo, seu nome e as cores que você escolher.',
+  },
+  {
     src: '/beleza/demo-servicos.png',
-    height: 688,
     alt: 'Página de exemplo do Slotta com a lista de serviços, preços e duração',
     title: 'Ela escolhe o serviço',
     text: 'Com o preço e a duração que você cadastrou.',
   },
   {
     src: '/beleza/demo-horarios.png',
-    height: 652,
     alt: 'Página de exemplo do Slotta com os horários livres para escolher',
     title: 'Ela escolhe o horário',
     text: 'Só aparecem os horários livres da sua agenda.',
@@ -76,11 +80,11 @@ export default function BeautyPage() {
 
         <section className="mt-12">
           <h2 className="text-center text-2xl font-bold md:text-3xl">O que a sua cliente vê</h2>
-          <p className="mt-2 text-center text-slate-300">Imagens da nossa página de exemplo, com serviços de sobrancelhas.</p>
-          <div className="mx-auto mt-6 grid max-w-3xl gap-6 md:grid-cols-2">
+          <p className="mt-2 text-center text-slate-300">Imagens da nossa página de exemplo, com serviços de sobrancelhas. Você escolhe as cores da sua.</p>
+          <div className="mx-auto mt-6 grid max-w-md gap-6 md:max-w-none md:grid-cols-3">
             {screens.map((screen) => (
               <figure key={screen.src} className="card overflow-hidden">
-                <Image src={screen.src} alt={screen.alt} width={780} height={screen.height} className="aspect-[780/652] w-full object-cover object-top" />
+                <Image src={screen.src} alt={screen.alt} width={780} height={840} className="aspect-[780/840] w-full object-cover object-top" />
                 <figcaption className="border-t border-white/10 p-5">
                   <p className="text-lg font-semibold">{screen.title}</p>
                   <p className="mt-1 text-slate-300">{screen.text}</p>

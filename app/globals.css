@@ -235,3 +235,174 @@ button {
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------
+   Página pública da empresa: as cores vêm das variáveis --pub-*
+   (lib/theme.ts), aplicadas por components/public-shell.tsx.
+   ------------------------------------------------------------------ */
+.pub {
+  color-scheme: dark;
+  color: var(--pub-text);
+  background-color: var(--pub-bg);
+  background-image:
+    radial-gradient(900px 500px at 0% 0%, color-mix(in srgb, var(--pub-accent) 12%, transparent), transparent 60%),
+    radial-gradient(800px 480px at 100% 100%, color-mix(in srgb, var(--pub-accent) 8%, transparent), transparent 60%);
+}
+
+.pub[data-mode='claro'] {
+  color-scheme: light;
+}
+
+.pub-page {
+  min-height: 100vh;
+}
+
+/* O "puxão" além do fim da página também acompanha o fundo claro. */
+body:has(.pub-page[data-mode='claro']) {
+  background: #faf7f5;
+}
+
+.pub .card,
+.pub .pub-panel {
+  border: 1px solid color-mix(in srgb, var(--pub-text) 12%, transparent);
+  background: var(--pub-surface);
+}
+
+.pub[data-mode='claro'] .card {
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--pub-accent) 10%, transparent);
+}
+
+.pub .pub-panel {
+  background: color-mix(in srgb, var(--pub-text) 4%, var(--pub-surface));
+}
+
+.pub .pub-divider {
+  border-top: 1px solid color-mix(in srgb, var(--pub-text) 14%, transparent);
+}
+
+.pub .pub-muted {
+  color: var(--pub-muted);
+}
+
+.pub .pub-accent {
+  color: var(--pub-accent);
+}
+
+.pub .pub-link {
+  color: var(--pub-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.pub .pub-ok {
+  color: var(--pub-ok);
+}
+
+.pub .pub-error {
+  color: var(--pub-error);
+}
+
+.pub .pub-warn {
+  color: var(--pub-warn);
+}
+
+.pub .pub-notice {
+  border: 1px solid color-mix(in srgb, var(--pub-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--pub-accent) 8%, var(--pub-surface));
+}
+
+.pub .pub-notice-error {
+  border: 1px solid color-mix(in srgb, var(--pub-error) 40%, transparent);
+  background: color-mix(in srgb, var(--pub-error) 6%, var(--pub-surface));
+  color: var(--pub-error);
+}
+
+.pub .pub-notice-warn {
+  border: 1px solid color-mix(in srgb, var(--pub-warn) 40%, transparent);
+  background: color-mix(in srgb, var(--pub-warn) 8%, var(--pub-surface));
+}
+
+.pub .pub-option {
+  border: 1px solid color-mix(in srgb, var(--pub-text) 16%, transparent);
+  background: color-mix(in srgb, var(--pub-text) 3%, var(--pub-surface));
+  color: var(--pub-text);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.pub .pub-option:hover {
+  border-color: var(--pub-accent);
+}
+
+.pub .pub-option[aria-pressed='true'] {
+  border-color: var(--pub-accent);
+  background: color-mix(in srgb, var(--pub-accent) 12%, var(--pub-surface));
+  box-shadow: inset 0 0 0 1px var(--pub-accent);
+}
+
+.pub .btn-primary {
+  background: var(--pub-button);
+  color: var(--pub-on-button);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--pub-accent) 24%, transparent);
+}
+
+.pub .btn-secondary {
+  border-color: color-mix(in srgb, var(--pub-text) 22%, transparent);
+  background: color-mix(in srgb, var(--pub-text) 4%, transparent);
+  color: var(--pub-text);
+}
+
+.pub .btn-secondary:hover {
+  border-color: var(--pub-accent);
+}
+
+.pub .field {
+  color: var(--pub-text);
+}
+
+.pub .field input,
+.pub .field textarea {
+  border-color: color-mix(in srgb, var(--pub-text) 24%, transparent);
+  background: color-mix(in srgb, var(--pub-bg) 55%, var(--pub-surface));
+  color: var(--pub-text);
+}
+
+.pub .field input:focus,
+.pub .field textarea:focus {
+  border-color: var(--pub-accent);
+  box-shadow: none;
+  outline: 2px solid var(--pub-accent);
+  outline-offset: 0;
+}
+
+.pub .field input::placeholder,
+.pub .field textarea::placeholder {
+  color: color-mix(in srgb, var(--pub-muted) 85%, transparent);
+}
+
+.pub :focus-visible {
+  outline-color: var(--pub-accent);
+}
+
+.company-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(103, 232, 249, 0.5);
+  border-radius: 9999px;
+}
+
+.company-avatar-initials {
+  background: rgba(47, 125, 255, 0.2);
+  color: #d9ebff;
+  font-weight: 700;
+}
+
+.pub .company-avatar {
+  border: 3px solid color-mix(in srgb, var(--pub-accent) 60%, var(--pub-surface));
+}
+
+.pub .company-avatar-initials {
+  background: color-mix(in srgb, var(--pub-accent) 14%, var(--pub-surface));
+  color: var(--pub-accent);
+}

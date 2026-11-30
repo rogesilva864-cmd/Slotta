@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Circle, Clock, BellRing, Share2 } from 'lucide-react';
+import { Check, Circle, Clock, BellRing, Palette, Share2 } from 'lucide-react';
 
 export type OnboardingStatus = {
   availabilityConfigured: boolean;
   pushActive: boolean;
   hasBooking: boolean;
+  brandConfigured: boolean;
   bookingUrl: string;
 };
 
@@ -15,10 +16,11 @@ export function OnboardingChecklist({
   onNavigate,
 }: {
   onboarding: OnboardingStatus;
-  onNavigate: (tab: 'availability' | 'reminders') => void;
+  onNavigate: (tab: 'availability' | 'reminders' | 'settings') => void;
 }) {
   const [copied, setCopied] = useState(false);
 
+  // A foto e as cores são opcionais: não seguram a lista aberta.
   if (onboarding.availabilityConfigured && onboarding.pushActive && onboarding.hasBooking) {
     return null;
   }
@@ -42,6 +44,13 @@ export function OnboardingChecklist({
       action: { label: 'Configurar disponibilidade', onClick: () => onNavigate('availability') },
     },
     {
+      done: onboarding.brandConfigured,
+      icon: Palette,
+      title: 'Deixe a página com a sua cara',
+      description: 'Coloque sua foto ou logo e escolha as cores que suas clientes vão ver.',
+      action: { label: 'Personalizar página', onClick: () => onNavigate('settings') },
+    },
+    {
       done: onboarding.pushActive,
       icon: BellRing,
       title: 'Ative as notificações no seu celular',
@@ -60,7 +69,7 @@ export function OnboardingChecklist({
   return (
     <section className="card p-5 md:p-6">
       <h2 className="text-lg font-semibold">Primeiros passos</h2>
-      <p className="mt-1 text-sm text-slate-300">Finalize essa configuração para aproveitar o Slotta ao máximo.</p>
+      <p className="mt-1 text-sm text-slate-300">Siga estes passos para deixar tudo pronto para suas clientes.</p>
 
       <div className="mt-4 space-y-3">
         {steps.map((step) => (

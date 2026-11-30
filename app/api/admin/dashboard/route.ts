@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSessionUser } from '@/lib/session';
+import { isCustomTheme } from '@/lib/theme';
 import { withBookingName } from '@/lib/appointments/customer-name';
 
 const REVENUE_STATUSES = ['CONFIRMED', 'COMPLETED'];
@@ -44,7 +45,7 @@ export async function GET() {
     }),
     prisma.businessHour.count({ where: { companyId, active: true } }),
     prisma.pushSubscription.count({ where: { user: { companyId } } }),
-    prisma.company.findUnique({ where: { id: companyId }, select: { slug: true } }),
+    prisma.company.findUnique({ where: { id: companyId }, select: { slug: true, logo: true, themeColor: true, themeMode: true } }),
   ]);
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
@@ -59,6 +60,7 @@ export async function GET() {
       availabilityConfigured: businessHours > 0,
       pushActive: pushSubscriptions > 0,
       hasBooking: totalAppointments > 0,
+      brandConfigured: Boolean(company && (company.logo || isCustomTheme(company.themeColor, company.themeMode))),
       bookingUrl: `${appUrl}/agendar/${company?.slug ?? ''}`,
     },
   });

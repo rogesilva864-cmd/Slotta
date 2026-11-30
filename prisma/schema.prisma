@@ -55,6 +55,10 @@ model Company {
   // Prazo mínimo (em horas antes do início) para o cliente cancelar ou remarcar
   // sozinho pela página de consulta. 0 = sem limite (comportamento original).
   selfServiceMinHours  Int       @default(0)
+
+  // Visual da página pública (opções em lib/theme.ts). O padrão é o visual original.
+  themeColor           String    @default("azul")
+  themeMode            String    @default("escuro")
 }
 
 model User {

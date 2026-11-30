@@ -37,7 +37,7 @@ const EMPTY_DASHBOARD: DashboardData = {
 export function DashboardPanel({
   onNavigate,
 }: {
-  onNavigate: (tab: 'appointments' | 'calendar' | 'availability' | 'reminders') => void;
+  onNavigate: (tab: 'appointments' | 'calendar' | 'availability' | 'reminders' | 'settings') => void;
 }) {
   const [dashboard, setDashboard] = useState<DashboardData>(EMPTY_DASHBOARD);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);

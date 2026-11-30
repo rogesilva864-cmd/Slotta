@@ -140,6 +140,8 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const search = searchParams.get('search')?.trim();
+  // Enviado pela consulta da página de uma empresa: só mostra agendamentos dela.
+  const companyId = searchParams.get('companyId');
 
   // Consulta pública: exige o dado completo do cliente (telefone, e-mail ou
   // código) para nunca listar agendamentos de terceiros.
@@ -157,7 +159,7 @@ export async function GET(request: Request) {
   }
 
   const appointments = await prisma.appointment.findMany({
-    where: { OR: conditions },
+    where: { OR: conditions, ...(companyId !== null ? { companyId } : {}) },
     // Rota pública: devolve só o que a tela de consulta usa. Nunca incluir
     // telefone, e-mail, observações nem customerId (o id contém o telefone).
     select: {
