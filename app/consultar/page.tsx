@@ -12,7 +12,7 @@ type AppointmentResult = {
   endTime: string;
   status: string;
   service: { name: string };
-  customer: { name: string; phone: string; email?: string | null };
+  customer: { name: string };
   selfServiceLocked?: boolean;
   selfServiceMinHours?: number;
   companyName?: string;
@@ -136,7 +136,6 @@ export default function ConsultStatusPage() {
             </p>
             <div className="mt-4 text-sm text-slate-300">
               <p>Cliente: {result.customer.name}</p>
-              <p>Contato: {result.customer.phone}</p>
             </div>
 
             {isActionable(result) && result.selfServiceLocked ? (

@@ -30,7 +30,7 @@ export const registerSchema = z.object({
   companyEmail: z.string().email('E-mail da empresa inválido.'),
   companyPhone: z.string().min(8, 'Telefone da empresa inválido.').optional().or(z.literal('')),
   companyDescription: z.string().max(500).optional().or(z.literal('')),
-  slug: z.string().min(2, 'Slug inválido.').regex(/^[a-z0-9-]+$/, 'Use apenas letras minúsculas, números e hífens.'),
+  slug: z.string().min(2, 'O endereço da página precisa ter pelo menos 2 caracteres.').regex(/^[a-z0-9-]+$/, 'Use apenas letras minúsculas, números e hífens.'),
   adminName: z.string().min(2, 'Nome do responsável obrigatório.'),
   adminEmail: z.string().email('E-mail do responsável inválido.'),
   password: z.string().min(6, 'Senha mínima de 6 caracteres.'),

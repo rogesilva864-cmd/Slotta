@@ -158,9 +158,19 @@ export async function GET(request: Request) {
 
   const appointments = await prisma.appointment.findMany({
     where: { OR: conditions },
-    include: {
+    // Rota pública: devolve só o que a tela de consulta usa. Nunca incluir
+    // telefone, e-mail, observações nem customerId (o id contém o telefone).
+    select: {
+      id: true,
+      companyId: true,
+      serviceId: true,
+      customerName: true,
+      date: true,
+      startTime: true,
+      endTime: true,
+      status: true,
       service: { select: { name: true } },
-      customer: { select: { name: true, phone: true, email: true } },
+      customer: { select: { name: true } },
       company: { select: { name: true, phone: true, selfServiceMinHours: true } },
     },
     orderBy: { createdAt: 'desc' },
@@ -171,7 +181,7 @@ export async function GET(request: Request) {
   const now = new Date();
   return NextResponse.json({
     appointments: appointments.map((appointment) => {
-      const { company, ...rest } = withBookingName(appointment);
+      const { company, customerName: _customerName, ...rest } = withBookingName(appointment);
       const selfServiceLocked = isSelfServiceLocked(appointment, company.selfServiceMinHours, now);
       return {
         ...rest,

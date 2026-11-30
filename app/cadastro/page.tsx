@@ -18,6 +18,16 @@ const initialService: ServiceDraft = {
   durationMinutes: '30',
 };
 
+/** "Estúdio da Ana" → "estudio-da-ana" */
+function toPageAddress(value: string) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]/g, '');
+}
+
 export default function CompanyRegisterPage() {
   const [companyName, setCompanyName] = useState('');
   const [companyEmail, setCompanyEmail] = useState('');
@@ -29,7 +39,6 @@ export default function CompanyRegisterPage() {
   const [password, setPassword] = useState('');
   const [services, setServices] = useState<ServiceDraft[]>([initialService]);
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const updateService = (index: number, field: keyof ServiceDraft, value: string) => {
@@ -51,7 +60,6 @@ export default function CompanyRegisterPage() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
-    setMessage('');
     setIsSubmitting(true);
 
     try {
@@ -84,17 +92,9 @@ export default function CompanyRegisterPage() {
         return;
       }
 
-      setMessage(`Empresa cadastrada com sucesso! Acesse o painel com ${data.user.email}.`);
-      setCompanyName('');
-      setCompanyEmail('');
-      setCompanyPhone('');
-      setCompanyDescription('');
-      setSlug('');
-      setAdminName('');
-      setAdminEmail('');
-      setPassword('');
-      setServices([initialService]);
-      setIsSubmitting(false);
+      // O cadastro já cria a sessão; o carregamento completo garante que o painel
+      // receba o cookie. O botão continua desativado até a página trocar.
+      window.location.assign('/admin');
     } catch {
       setError('Não foi possível conectar com o servidor.');
       setIsSubmitting(false);
@@ -132,8 +132,11 @@ export default function CompanyRegisterPage() {
               </label>
 
               <label className="field">
-                <span>Slug da página</span>
-                <input value={slug} onChange={(event) => setSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} placeholder="minha-empresa" required />
+                <span>Endereço da sua página</span>
+                <input value={slug} onChange={(event) => setSlug(toPageAddress(event.target.value))} placeholder="studio-ana" autoCapitalize="none" minLength={2} required />
+                <span className="break-all text-xs font-normal text-slate-400">
+                  Suas clientes vão acessar: slotta.velyxon.com.br/agendar/{slug || 'studio-ana'}
+                </span>
               </label>
             </section>
 
@@ -207,13 +210,14 @@ export default function CompanyRegisterPage() {
               <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-200">{error}</div>
             ) : null}
 
-            {message ? (
-              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-200">{message}</div>
-            ) : null}
-
             <button type="submit" disabled={isSubmitting} className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-70">
               {isSubmitting ? 'Cadastrando...' : 'Cadastrar empresa'}
             </button>
+
+            <p className="text-center text-sm text-slate-400">
+              Veja como tratamos seus dados na{' '}
+              <a href="/privacidade" target="_blank" rel="noopener" className="text-cyan-300 underline underline-offset-4">Política de Privacidade</a>.
+            </p>
           </form>
         </div>
       </div>

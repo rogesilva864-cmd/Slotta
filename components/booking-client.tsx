@@ -309,6 +309,10 @@ export function BookingClient({
                 <button type="button" onClick={handleJoinWaitlist} disabled={joiningWaitlist} className="btn-primary mt-4 disabled:cursor-not-allowed disabled:opacity-70">
                   {joiningWaitlist ? 'Entrando...' : 'Avisar-me se abrir horário'}
                 </button>
+                <p className="mt-3 text-xs text-slate-400">
+                  Veja como seus dados são tratados na{' '}
+                  <a href="/privacidade" target="_blank" rel="noopener" className="text-cyan-300 underline underline-offset-4">Política de Privacidade</a>.
+                </p>
               </div>
             ) : null}
           </div>
@@ -360,6 +364,11 @@ export function BookingClient({
                   ? isSubmitting ? 'Agendando...' : 'Confirmar agendamento'
                   : isSubmitting ? 'Solicitando...' : 'Solicitar agendamento'}
               </button>
+
+              <p className="text-center text-xs text-slate-400">
+                Veja como seus dados são tratados na{' '}
+                <a href="/privacidade" target="_blank" rel="noopener" className="text-cyan-300 underline underline-offset-4">Política de Privacidade</a>.
+              </p>
             </form>
           </aside>
         </section>
