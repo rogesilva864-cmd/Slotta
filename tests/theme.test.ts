@@ -65,11 +65,11 @@ describe('theme', () => {
     assert.equal(resolveTheme('rose', 'claro').palette.surface, '#ffffff');
   });
 
-  it('starts new companies in light blue without counting it as a choice', () => {
-    assert.deepEqual(NEW_COMPANY_THEME, { themeColor: 'azul', themeMode: 'claro' });
-    assert.equal(isCustomTheme('azul', 'claro'), false);
+  it('starts new companies in light nude without counting it as a choice', () => {
+    assert.deepEqual(NEW_COMPANY_THEME, { themeColor: 'nude', themeMode: 'claro' });
+    assert.equal(isCustomTheme('nude', 'claro'), false);
     assert.equal(isCustomTheme('azul', 'escuro'), false);
-    assert.equal(isCustomTheme('nude', 'claro'), true);
+    assert.equal(isCustomTheme('azul', 'claro'), true);
     assert.equal(isCustomTheme('rose', 'claro'), true);
   });
 
