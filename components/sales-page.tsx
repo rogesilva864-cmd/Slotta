@@ -11,8 +11,6 @@ export const salesMetadata: Metadata = {
   description: `Sua cliente escolhe o serviço e o horário pelo celular. Teste o Slotta por ${TRIAL_DAYS} dias grátis, sem cartão.`,
 };
 
-const DEMO_PATH = '/agendar/studio-exemplo';
-
 const benefits = [
   {
     icon: BellRing,
@@ -73,19 +71,13 @@ export function SalesPage() {
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link href="/cadastro" className="btn-primary">Testar {TRIAL_DAYS} dias grátis</Link>
-              <a href={DEMO_PATH} target="_blank" rel="noopener" className="btn-secondary">Ver uma página de exemplo</a>
+              <Link href="/admin/login" className="btn-secondary">Entrar no painel</Link>
             </div>
             <p className="mt-4 text-sm font-semibold text-emerald-200">Sem cartão de crédito para testar</p>
-            <div className="mt-6 flex flex-col items-center justify-center gap-3 border-t border-white/10 pt-5 text-sm text-slate-300 sm:flex-row sm:gap-6">
-              <p>
-                Já usa o Slotta?{' '}
-                <Link href="/admin/login" className="font-semibold text-cyan-300 underline underline-offset-4 hover:text-cyan-200">Entrar no painel</Link>
-              </p>
-              <p>
-                Tem um horário marcado?{' '}
-                <Link href="/consultar" className="font-semibold text-cyan-300 underline underline-offset-4 hover:text-cyan-200">Consulte aqui</Link>
-              </p>
-            </div>
+            <p className="mt-6 border-t border-white/10 pt-5 text-sm text-slate-300">
+              Tem um horário marcado?{' '}
+              <Link href="/consultar" className="font-semibold text-cyan-300 underline underline-offset-4 hover:text-cyan-200">Consulte aqui</Link>
+            </p>
           </div>
         </section>
 
