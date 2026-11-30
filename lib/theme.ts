@@ -13,7 +13,7 @@ export const DEFAULT_THEME_COLOR: ThemeColor = 'azul';
 export const DEFAULT_THEME_MODE: ThemeMode = 'escuro';
 
 /** Visual inicial de quem se cadastra agora (ver /api/register). */
-export const NEW_COMPANY_THEME: { themeColor: ThemeColor; themeMode: ThemeMode } = { themeColor: 'nude', themeMode: 'claro' };
+export const NEW_COMPANY_THEME: { themeColor: ThemeColor; themeMode: ThemeMode } = { themeColor: 'azul', themeMode: 'claro' };
 
 type Palette = {
   /** Fundo da página. */
